@@ -9,7 +9,7 @@ with open('model_stats.pkl', 'rb') as f:
     pickle_file = pickle.load(f)
 
 pipeline = pickle_file['pipeline']
-feature_names = pickle_file['feature_names']
+features = pickle_file['feature_names']
 metrics_from_pickle = pd.DataFrame(pickle_file.get('all_models_metrics'))
 
 df_train = pd.read_csv('data/train_clean.csv')
@@ -119,7 +119,7 @@ with st.expander('Веса модели', expanded=False):
     model = pipeline.named_steps['model']
     coefs = model.coef_
 
-    coef_df = pd.DataFrame({'feature': feature_names,'coef': coefs}).sort_values(by='coef', ascending=False)
+    coef_df = pd.DataFrame({'feature': features,'coef': coefs}).sort_values(by='coef', ascending=False)
 
     coef_df = coef_df.set_index('feature')[['coef']]
     st.bar_chart(coef_df)
@@ -130,12 +130,12 @@ with st.expander('Предикт цены', expanded=False):
     mode = st.radio('Вариант ввода', ['CSV', 'Ручной ввод'], key='input_mode')
 
     if mode == 'CSV':
-        uploaded_file = st.file_uploader('Загрузить csv', type=['csv'])
+        temp = st.file_uploader('Загрузить csv', type=['csv'])
 
-        if uploaded_file is not None:
-            df_user = pd.read_csv(uploaded_file)
+        if temp is not None:
+            df_user = pd.read_csv(temp)
 
-            X_user = df_user[feature_names]
+            X_user = df_user[features]
             preds = pipeline.predict(X_user)
             df_user['predicted_price'] = preds
 
@@ -161,7 +161,7 @@ with st.expander('Предикт цены', expanded=False):
         mileage = st.number_input('mileage')
 
         if st.button('Шаманим цену'):
-            df_one = pd.DataFrame([{
+            df_user_2 = pd.DataFrame([{
                 'year': year,
                 'km_driven': km_driven,
                 'engine': engine,
@@ -170,5 +170,5 @@ with st.expander('Предикт цены', expanded=False):
                 'mileage': mileage,
             }])
 
-            pred = pipeline.predict(df_one)[0]
+            pred = pipeline.predict(df_user_2)[0]
             st.success(f'Предсказанная цена: {pred}')
